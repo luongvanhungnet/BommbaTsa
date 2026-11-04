@@ -1,0 +1,30 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "boom-public",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-11-04",
+  "workers_dev": false,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": true,
+  },
+  "vars": { "APP_KIND": "public", "SUPABASE_URL": "" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "boombatsa-db",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "migrations_dir": "migrations",
+    },
+  ],
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "boombatsa-media" }],
+  "ratelimits": [
+    {
+      "name": "EVENT_LIMITER",
+      "namespace_id": "1001",
+      "simple": { "limit": 30, "period": 60 },
+    },
+  ],
+}

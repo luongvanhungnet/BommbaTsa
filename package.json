@@ -1,0 +1,28 @@
+{
+  "name": "boombatsa",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "test": "node --test tests/*.test.js",
+    "preview": "vite preview --host 127.0.0.1",
+    "worker:public": "wrangler dev --config wrangler.public.jsonc",
+    "worker:admin": "wrangler dev --config wrangler.admin.jsonc --port 8788",
+    "check:secrets": "node scripts/check-secrets.mjs",
+    "deploy:check": "node scripts/cloudflare.mjs check public",
+    "deploy:public": "npm run build && node scripts/cloudflare.mjs deploy public",
+    "deploy:admin": "npm run build && node scripts/cloudflare.mjs deploy admin",
+    "migrate:production": "node scripts/cloudflare.mjs migrate public"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.80.0",
+    "jose": "^6.1.0",
+    "lucide": "^0.468.0"
+  },
+  "devDependencies": {
+    "vite": "^6.1.0",
+    "wrangler": "^4.0.0"
+  }
+}
