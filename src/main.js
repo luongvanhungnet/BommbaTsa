@@ -34,6 +34,7 @@ import {
 } from "lucide";
 import { createClient } from "@supabase/supabase-js";
 import { AuthFlow } from "./auth-flow.js";
+import { contactEmail, policyPages } from "./policies.js";
 import { services as initialServices, sample } from "./data.js";
 let services = [...initialServices];
 let adminOrigin = null;
@@ -168,7 +169,7 @@ const brand = `<a class="brand" href="/" data-nav="/" aria-label="BoomBatsa home
 const header = () =>
   `<header><div class="nav-wrap">${brand}<nav aria-label="Main navigation"><a href="/" data-nav="/" class="${route() === "/" ? "active" : ""}">Discover</a><a href="/services" data-nav="/services" class="${route() === "/services" ? "active" : ""}">Our universe ${icon("chevron-down")}</a><a href="/#about" data-scroll="about">Our story</a></nav><div class="nav-actions"><a href="/account" data-nav="/account" class="account-link">${icon("user-round")}<span>${user ? "My account" : "Sign in"}</span></a><a class="button small lime" href="/services" data-nav="/services">Explore services ${icon("arrow-up-right")}</a><button class="mobile-menu" aria-label="Open navigation">${icon("menu")}</button></div></div></header>`;
 const footer = () =>
-  `<footer><div class="footer-main"><div>${brand}<p>A little play. A little inspiration.<br>A whole world to explore.</p></div><div><span class="eyebrow">EXPLORE</span><a href="/services" data-nav="/services">Our services</a><a href="/account" data-nav="/account">Your account</a></div><div><span class="eyebrow">LET’S CONNECT</span><a href="https://www.youtube.com/" target="_blank" rel="noopener">YouTube ${icon("arrow-up-right")}</a><a href="https://www.facebook.com/" target="_blank" rel="noopener">Facebook ${icon("arrow-up-right")}</a></div><div class="footer-note"><span class="live-dot"></span> Always a little curious.<p>Made for the way you explore.</p></div></div><div class="footer-bottom"><span>© ${new Date().getFullYear()} BoomBatsa. All rights reserved.</span><div><button data-legal="privacy">Privacy policy</button><button data-legal="terms">Terms of use</button><a href="/admin" data-nav="/admin">Admin ${icon("arrow-up-right")}</a></div><span>English ${icon("globe")}</span></div></footer>`;
+  `<footer><div class="footer-main"><div>${brand}<p>A little play. A little inspiration.<br>A whole world to explore.</p></div><div><span class="eyebrow">EXPLORE</span><a href="/services" data-nav="/services">Our services</a><a href="/account" data-nav="/account">Your account</a></div><div><span class="eyebrow">LET’S CONNECT</span><a href="https://www.youtube.com/" target="_blank" rel="noopener">YouTube ${icon("arrow-up-right")}</a><a href="https://www.facebook.com/" target="_blank" rel="noopener">Facebook ${icon("arrow-up-right")}</a></div><div class="footer-note"><span class="live-dot"></span> Always a little curious.<p>Made for the way you explore.</p></div></div><div class="footer-bottom"><span>© ${new Date().getFullYear()} BoomBatsa. All rights reserved.</span><div><a href="/terms-of-service" data-nav="/terms-of-service">Terms of Service</a><a href="/privacy-policy" data-nav="/privacy-policy">Privacy Policy</a><a href="/refund-cancellation-policy" data-nav="/refund-cancellation-policy">Refund / Cancellation Policy</a><a href="mailto:${contactEmail}" class="footer-contact">Contact Us: ${contactEmail}</a><a href="/admin" data-nav="/admin">Admin ${icon("arrow-up-right")}</a></div><span>English ${icon("globe")}</span></div></footer>`;
 const card = (s) =>
   `<article class="service-card"><a href="/services/${s.id}" data-nav="/services/${s.id}" class="card-image" style="--card-color:${s.color}"><img src="${s.image}" alt="${s.name === "Orbit Runner" ? "Earth seen from space" : s.tag}" loading="lazy"><span class="platform">${icon(s.icon)} ${s.platform}</span><span class="image-arrow">${icon("arrow-up-right")}</span>${s.id === "orbit" ? '<span class="art-type">ORBIT<br><em>RUNNER</em><small>GO BEYOND.</small></span>' : ""}${s.id === "studio" ? '<span class="art-type studio-type">STAY<br><em>CURIOUS.</em></span>' : ""}${s.id === "daily" ? '<span class="art-type daily-type">less scroll.<br><em>more spark.</em></span>' : ""}</a><div class="card-info"><div><span class="card-category">${s.tag}</span><h3><a href="/services/${s.id}" data-nav="/services/${s.id}">${esc(s.name)}</a></h3></div><button class="save-button ${saved.includes(s.id) ? "saved" : ""}" data-save="${s.id}" aria-label="${saved.includes(s.id) ? "Unsave" : "Save"} ${esc(s.name)}">${icon("bookmark")}</button></div><p>${esc(s.description)}</p></article>`;
 const catalog = (all = false) => {
@@ -333,26 +334,28 @@ const dashboard = () => {
 
 function render() {
   const path = route();
-  $("#app").innerHTML = path.startsWith("/admin")
-    ? preview || adminData
-      ? dashboard()
-      : adminLogin()
-    : path === "/forgot-password"
-      ? forgotPasswordPage()
-      : path === "/account/reset-password"
-        ? resetPasswordPage()
-        : path === "/auth/callback" && (!authReady || callbackFailed || !user)
-          ? callbackPage()
-          : path === "/account" ||
-              path === "/login" ||
-              path === "/signup" ||
-              path === "/auth/callback"
-            ? account()
-            : path === "/services"
-              ? `${header()}<main class="directory-page"><div class="directory-heading section-wrap"><span class="eyebrow">THE BOOMBATSA UNIVERSE</span><h1>Follow your curiosity.</h1><p class="lead">A new favorite is just around the corner.</p></div>${catalog(true)}</main>${footer()}`
-              : path.startsWith("/services/")
-                ? detail(path.split("/")[2])
-                : home();
+  $("#app").innerHTML = policyPages[path]
+    ? policyPage(path)
+    : path.startsWith("/admin")
+      ? preview || adminData
+        ? dashboard()
+        : adminLogin()
+      : path === "/forgot-password"
+        ? forgotPasswordPage()
+        : path === "/account/reset-password"
+          ? resetPasswordPage()
+          : path === "/auth/callback" && (!authReady || callbackFailed || !user)
+            ? callbackPage()
+            : path === "/account" ||
+                path === "/login" ||
+                path === "/signup" ||
+                path === "/auth/callback"
+              ? account()
+              : path === "/services"
+                ? `${header()}<main class="directory-page"><div class="directory-heading section-wrap"><span class="eyebrow">THE BOOMBATSA UNIVERSE</span><h1>Follow your curiosity.</h1><p class="lead">A new favorite is just around the corner.</p></div>${catalog(true)}</main>${footer()}`
+                : path.startsWith("/services/")
+                  ? detail(path.split("/")[2])
+                  : home();
   refreshIcons();
   bind();
   if (user && authNotice && ["/account", "/login"].includes(path)) {
@@ -365,6 +368,10 @@ function render() {
   if (path.startsWith("/admin") && adminData && adminTab === "Content")
     loadEditor();
   if (path === "/") loadHomepage();
+}
+function policyPage(path) {
+  const policy = policyPages[path];
+  return `${header()}<main class="section-wrap policy-page"><span class="eyebrow">BOOMBATSA</span><h1>${esc(policy.title)}</h1><p class="lead">${esc(policy.description)}</p><article class="panel policy-card">${policy.sections.map(([heading, body]) => `<section><h2>${esc(heading)}</h2><p>${esc(body)}</p></section>`).join("")}<div class="policy-contact"><h2>Contact Us</h2><a href="mailto:${contactEmail}">${contactEmail} ${icon("arrow-up-right")}</a></div></article><a class="text-link auth-back" href="/" data-nav="/">${icon("arrow-left")} Back to home</a></main>${footer()}`;
 }
 const authLayout = (title, description, body) =>
   `${header()}<main class="section-wrap account-page auth-page"><span class="eyebrow">YOUR BOOMBATSA ACCOUNT</span><h1>${title}</h1><p class="lead">${description}</p><section class="panel account-auth-panel">${body}</section></main>${footer()}`;
@@ -844,17 +851,6 @@ function bind() {
       }
     }
   });
-  document.querySelectorAll("[data-legal]").forEach(
-    (b) =>
-      (b.onclick = () => {
-        const dialog = document.createElement("dialog");
-        dialog.innerHTML = `<button class="dialog-close" aria-label="Close">×</button><span class="eyebrow">BOOMBATSA</span><h2>${b.dataset.legal === "privacy" ? "Your privacy matters." : "A few things to know."}</h2><p>${b.dataset.legal === "privacy" ? "This preview stores your saved services and drafts in your browser. When sign-in is enabled, saved services are associated with your account. Service link clicks may be recorded as aggregate first-party analytics. External platforms apply their own privacy policies." : "This is a preview of the BoomBatsa service directory. Service listings and analytics are illustrative. External services are subject to their own terms. An official business policy and contact details must be supplied before launch."}</p><p>Official privacy, retention, and contact information will be added before production launch.</p>`;
-        document.body.append(dialog);
-        dialog.querySelector("button").onclick = () => dialog.close();
-        dialog.onclose = () => dialog.remove();
-        dialog.showModal();
-      }),
-  );
 }
 window.addEventListener("popstate", render);
 render();
