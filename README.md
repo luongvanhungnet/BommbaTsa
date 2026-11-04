@@ -92,3 +92,4 @@ The production migration command exports a backup into ignored `.deployment/` be
 After selecting your own GitHub repository, add it as `origin` and push `main`; never push environment files. `.github/workflows/checks.yml` runs tests, secret checks, and a build. The manually triggered deploy workflow uses GitHub environment `production`: set its Cloudflare API token and Supabase publishable key as secrets and the other values from `.env.production.example` as variables. Provision the database and apply reviewed migrations before running that workflow. No server Supabase secret/storage keys are required on GitHub or Cloudflare for the implemented features.
 
 The deployment token needs permissions for Workers scripts, D1, R2 as used, and the selected domain/routes in the intended account. Supabase project keys do not authorize Cloudflare deployments. Public launch still requires official service links and final business/privacy text.
+"# BommbaTsa" 
