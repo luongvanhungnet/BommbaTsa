@@ -32,3 +32,7 @@ Thumbs.db
 *.env
 verification.json
 deployment-result.json
+test-reports/
+playwright-report/
+test-results/
+blob-report/

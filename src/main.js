@@ -33,6 +33,7 @@ import {
   Youtube,
 } from "lucide";
 import { createClient } from "@supabase/supabase-js";
+import { AuthFlow } from "./auth-flow.js";
 import { services as initialServices, sample } from "./data.js";
 let services = [...initialServices];
 let adminOrigin = null;
@@ -90,6 +91,25 @@ const auth = configured
       { auth: { flowType: "pkce" } },
     )
   : null;
+const authFlow = new AuthFlow(auth, location.origin);
+let authReady = !auth,
+  authNotice = "",
+  pendingEmail = "";
+const callbackFailed =
+  new URLSearchParams(location.search).has("error") ||
+  new URLSearchParams(location.hash.slice(1)).has("error");
+function recoveryAllowed() {
+  try {
+    const marker = JSON.parse(
+      sessionStorage.getItem("boom-recovery") || "null",
+    );
+    return Boolean(
+      user && marker?.userId === user.id && marker.expiresAt > Date.now(),
+    );
+  } catch {
+    return false;
+  }
+}
 let user = null,
   token = null,
   filter = "All services",
@@ -317,18 +337,129 @@ function render() {
     ? preview || adminData
       ? dashboard()
       : adminLogin()
-    : path === "/account" || path === "/login" || path === "/auth/callback"
-      ? account()
-      : path === "/services"
-        ? `${header()}<main class="directory-page"><div class="directory-heading section-wrap"><span class="eyebrow">THE BOOMBATSA UNIVERSE</span><h1>Follow your curiosity.</h1><p class="lead">A new favorite is just around the corner.</p></div>${catalog(true)}</main>${footer()}`
-        : path.startsWith("/services/")
-          ? detail(path.split("/")[2])
-          : home();
+    : path === "/forgot-password"
+      ? forgotPasswordPage()
+      : path === "/account/reset-password"
+        ? resetPasswordPage()
+        : path === "/auth/callback" && (!authReady || callbackFailed || !user)
+          ? callbackPage()
+          : path === "/account" ||
+              path === "/login" ||
+              path === "/signup" ||
+              path === "/auth/callback"
+            ? account()
+            : path === "/services"
+              ? `${header()}<main class="directory-page"><div class="directory-heading section-wrap"><span class="eyebrow">THE BOOMBATSA UNIVERSE</span><h1>Follow your curiosity.</h1><p class="lead">A new favorite is just around the corner.</p></div>${catalog(true)}</main>${footer()}`
+              : path.startsWith("/services/")
+                ? detail(path.split("/")[2])
+                : home();
   refreshIcons();
   bind();
+  if (user && authNotice && ["/account", "/login"].includes(path)) {
+    const notice = document.createElement("p");
+    notice.className = "auth-message";
+    notice.setAttribute("role", "status");
+    notice.textContent = authNotice;
+    $(".account-page .lead")?.after(notice);
+  }
   if (path.startsWith("/admin") && adminData && adminTab === "Content")
     loadEditor();
   if (path === "/") loadHomepage();
+}
+const authLayout = (title, description, body) =>
+  `${header()}<main class="section-wrap account-page auth-page"><span class="eyebrow">YOUR BOOMBATSA ACCOUNT</span><h1>${title}</h1><p class="lead">${description}</p><section class="panel account-auth-panel">${body}</section></main>${footer()}`;
+function forgotPasswordPage() {
+  return authLayout(
+    "Forgot your password?",
+    "We’ll send you a secure link to choose a new one.",
+    `<form id="forgot-password-form"><label>Email<input name="email" type="email" autocomplete="email" required value="${esc(pendingEmail)}"></label><button class="button lime">Send reset link ${icon("arrow-right")}</button><p class="auth-message" role="status">${esc(authNotice)}</p><p class="auth-error" role="alert"></p></form><a class="text-link auth-back" href="/login" data-nav="/login">${icon("arrow-left")} Back to sign in</a>`,
+  );
+}
+function resetPasswordPage() {
+  return authLayout(
+    "Choose a new password.",
+    "Use a unique password with at least 8 characters.",
+    !authReady
+      ? '<p role="status">Checking your reset link…</p>'
+      : recoveryAllowed()
+        ? `<form id="reset-password-form"><label>New password<input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label><label>Confirm new password<input name="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label><button class="button lime">Update password ${icon("lock-keyhole")}</button><p class="auth-error" role="alert"></p></form>`
+        : `<p class="auth-message" role="status">Open the latest reset link in the same browser where you requested it. The link may be missing, expired, or already used.</p><a class="button lime" href="/forgot-password" data-nav="/forgot-password">Request a new reset link ${icon("arrow-right")}</a>`,
+  );
+}
+function callbackPage() {
+  return authLayout(
+    authReady ? "This link could not be verified." : "Completing your sign-in…",
+    authReady
+      ? "The link may have expired, already been used, or been opened in a different browser."
+      : "Please keep this tab open.",
+    authReady
+      ? `<a class="button lime" href="/login" data-nav="/login">Back to sign in ${icon("arrow-right")}</a><a class="text-link auth-back" href="/forgot-password" data-nav="/forgot-password">Request a password reset</a>`
+      : '<p role="status">Verifying your secure link…</p>',
+  );
+}
+async function syncSignedInAccount() {
+  const owner = user?.id;
+  try {
+    const cloud = await api("/api/account/saved");
+    if (!owner || user?.id !== owner) return;
+    saved = [...new Set([...saved, ...cloud.saved])];
+    await api("/api/account/saved", {
+      method: "PUT",
+      body: JSON.stringify({ saved }),
+    });
+    if (user?.id === owner)
+      localStorage.setItem("boom-saved", JSON.stringify(saved));
+  } catch {
+    authNotice =
+      "You are signed in. Cloud favorites could not sync; your saved services remain on this device.";
+  }
+}
+function bindRecoveryForms() {
+  $("#forgot-password-form")?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const button = form.querySelector("button");
+    button.disabled = true;
+    pendingEmail = form.elements.email.value;
+    const result = await authFlow.execute({
+      action: "forgot",
+      email: pendingEmail,
+    });
+    button.disabled = false;
+    if (result.success) {
+      authNotice = result.data.notice;
+      form.querySelector(".auth-message").textContent = authNotice;
+      form.querySelector(".auth-error").textContent = "";
+    } else form.querySelector(".auth-error").textContent = result.error.message;
+  });
+  $("#reset-password-form")?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const button = form.querySelector("button");
+    button.disabled = true;
+    const result = await authFlow.execute({
+      action: "update-password",
+      password: form.elements.password.value,
+      confirmPassword: form.elements.confirmPassword.value,
+      recoveryVerified: recoveryAllowed(),
+    });
+    if (!result.success) {
+      button.disabled = false;
+      form.querySelector(".auth-error").textContent = result.error.message;
+      return;
+    }
+    sessionStorage.removeItem("boom-recovery");
+    const signedOut = await auth?.auth.signOut({ scope: "local" });
+    if (signedOut?.error) {
+      authNotice = "Password updated. Please sign out and sign in again.";
+      nav("/account");
+      return;
+    }
+    user = null;
+    token = null;
+    authNotice = result.data.notice;
+    nav("/login");
+  });
 }
 async function loadHomepage() {
   let content;
@@ -398,48 +529,42 @@ function bindEmailLogin() {
   const form = document.createElement("form");
   form.id = "email-login";
   form.className = "email-login";
-  form.innerHTML =
-    '<h3>Or continue with email</h3><label>Email<input name="email" type="email" autocomplete="email" required></label><label>Password<input name="password" type="password" autocomplete="current-password" minlength="8" required></label><div class="editor-actions"><button class="button lime" type="submit" name="action" value="signin">Sign in</button><button class="button outline" type="submit" name="action" value="signup">Create account</button></div><p class="auth-error" role="alert"></p>';
-  form.onsubmit = async (event) => {
-    event.preventDefault();
-    const errorNode = form.querySelector(".auth-error");
-    if (!auth) {
-      errorNode.textContent = "Sign-in is not configured.";
+  form.innerHTML = `<h3>Or continue with email</h3><label>Email<input name="email" type="email" autocomplete="email" required value="${esc(pendingEmail)}"></label><label>Password<input name="password" type="password" autocomplete="${route() === "/signup" ? "new-password" : "current-password"}" minlength="8" maxlength="128" required></label><div class="editor-actions"><button class="button lime" type="submit" name="action" value="signin">Sign in</button><button class="button outline" type="submit" name="action" value="signup">Create account</button></div><div class="auth-options"><a href="/forgot-password" data-nav="/forgot-password">Forgot password?</a><button type="button" id="resend-confirmation">Resend confirmation</button></div><p class="auth-message" role="status">${esc(authNotice)}</p><p class="auth-error" role="alert"></p>`;
+  async function submit(action) {
+    pendingEmail = form.elements.email.value;
+    const buttons = [...form.querySelectorAll("button")];
+    buttons.forEach((button) => (button.disabled = true));
+    form.querySelector(".auth-error").textContent = "";
+    const result = await authFlow.execute({
+      action,
+      email: pendingEmail,
+      password: form.elements.password.value,
+    });
+    buttons.forEach((button) => (button.disabled = false));
+    if (!result.success) {
+      form.querySelector(".auth-error").textContent = result.error.message;
       return;
     }
-    const f = new FormData(form);
-    const credentials = { email: f.get("email"), password: f.get("password") };
-    const signup = event.submitter?.value === "signup";
-    const buttons = [...form.querySelectorAll("button")];
-    buttons.forEach((b) => (b.disabled = true));
-    try {
-      const { data, error } = signup
-        ? await auth.auth.signUp({
-            ...credentials,
-            options: { emailRedirectTo: `${location.origin}/auth/callback` },
-          })
-        : await auth.auth.signInWithPassword(credentials);
-      if (error) throw error;
-      if (!data.session) {
-        toast("Check your email to confirm your account.");
-        return;
-      }
-      token = data.session.access_token;
-      user = data.session.user;
-      const cloud = await api("/api/account/saved");
-      saved = [...new Set([...saved, ...cloud.saved])];
-      await api("/api/account/saved", {
-        method: "PUT",
-        body: JSON.stringify({ saved }),
-      });
-      localStorage.setItem("boom-saved", JSON.stringify(saved));
-      render();
-      toast("Welcome to your account.");
-    } catch (error) {
-      errorNode.textContent = error.message;
-    } finally {
-      buttons.forEach((b) => (b.disabled = false));
+    authNotice = result.data.notice || "";
+    if (!result.data.session) {
+      form.querySelector(".auth-message").textContent = authNotice;
+      return;
     }
+    token = result.data.session.access_token;
+    user = result.data.session.user;
+    await syncSignedInAccount();
+    nav("/account");
+  }
+  form.onsubmit = (event) => {
+    event.preventDefault();
+    submit(event.submitter?.value === "signup" ? "signup" : "signin");
+  };
+  form.querySelector("#resend-confirmation").onclick = () => submit("resend");
+  form.querySelector("[data-nav]").onclick = (event) => {
+    event.preventDefault();
+    pendingEmail = form.elements.email.value;
+    authNotice = "";
+    nav("/forgot-password");
   };
   panel.append(form);
 }
@@ -507,7 +632,11 @@ function editService(id) {
 }
 function bind() {
   if (!demoEnabled) $("#demo-admin")?.remove();
-  if (!user && ["/account", "/login", "/auth/callback"].includes(route()))
+  bindRecoveryForms();
+  if (
+    !user &&
+    ["/account", "/login", "/signup", "/auth/callback"].includes(route())
+  )
     bindEmailLogin();
   document
     .querySelectorAll("[data-edit-service]")
@@ -574,7 +703,12 @@ function bind() {
     if (error) toast(error.message);
   });
   $("#signout")?.addEventListener("click", async () => {
-    await auth?.auth.signOut();
+    const outcome = await auth?.auth.signOut({ scope: "local" });
+    if (outcome?.error) {
+      toast("Could not sign out. Please try again.");
+      return;
+    }
+    authNotice = "You are signed out.";
     user = null;
     token = null;
     adminData = null;
@@ -744,7 +878,18 @@ if (auth) {
   auth.auth.onAuthStateChange((event, session) => {
     token = session?.access_token || null;
     user = session?.user || null;
+    if (event === "PASSWORD_RECOVERY" && session?.user) {
+      sessionStorage.setItem(
+        "boom-recovery",
+        JSON.stringify({
+          userId: session.user.id,
+          expiresAt: Date.now() + 15 * 60 * 1000,
+        }),
+      );
+      queueMicrotask(() => nav("/account/reset-password"));
+    }
     if (event === "SIGNED_OUT") {
+      sessionStorage.removeItem("boom-recovery");
       adminData = null;
       preview = false;
       saved = [];
@@ -753,18 +898,18 @@ if (auth) {
     }
   });
   auth.auth.getSession().then(async ({ data }) => {
+    authReady = true;
     user = data.session?.user || null;
     token = data.session?.access_token || null;
-    if (user) {
-      try {
-        const data = await api("/api/account/saved");
-        saved = [...new Set([...saved, ...data.saved])];
-        localStorage.setItem("boom-saved", JSON.stringify(saved));
-        await api("/api/account/saved", {
-          method: "PUT",
-          body: JSON.stringify({ saved }),
-        });
-      } catch {}
+    if (user && !recoveryAllowed()) await syncSignedInAccount();
+    if (
+      route() === "/auth/callback" &&
+      user &&
+      !callbackFailed &&
+      !recoveryAllowed()
+    ) {
+      authNotice = "You are signed in.";
+      history.replaceState({}, "", "/account");
     }
     render();
     if (user && route().startsWith("/admin")) await loadAdmin();

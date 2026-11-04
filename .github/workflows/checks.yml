@@ -18,3 +18,26 @@ jobs:
       - run: npm run check:secrets
       - run: npm run build
       - run: node scripts/check-secrets.mjs --dist
+  browser:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_URL: https://test-project.supabase.co
+      SUPABASE_PUBLISHABLE_KEY: sb_publishable_test_only_not_a_real_key
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-test-reports
+          path: |
+            playwright-report/
+            test-reports/
+            test-results/
+          retention-days: 7

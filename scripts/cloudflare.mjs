@@ -3,6 +3,8 @@ import { publicConfig } from "../config/public.js";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { spawnSync } from "node:child_process";
+import { hasCompletedBackup } from './migration-backup.mjs';
+import {oauthEnvironment} from '../config/cloudflare-auth.js';
 
 const [command = "check", target = "public"] = process.argv.slice(2);
 if (
@@ -25,12 +27,13 @@ const required = [
 const missing = required.filter(
   (key) => !env[key] || /YOUR_|REPLACE_/.test(env[key]),
 );
-const childEnv = { ...process.env, WRANGLER_SEND_METRICS: "false" };
+const useOAuth=env.CLOUDFLARE_AUTH_MODE==='oauth';
+const childEnv = { ...(useOAuth?oauthEnvironment(process.env):process.env), WRANGLER_SEND_METRICS: "false" };
 for (const key of ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"])
-  if (env[key]) childEnv[key] = env[key];
+  if (env[key] && !(useOAuth&&key==='CLOUDFLARE_API_TOKEN')) childEnv[key] = env[key];
 const cli = resolve("node_modules/wrangler/bin/wrangler.js");
 const invoke = (args, capture = false) =>
-  spawnSync(process.execPath, [cli, ...args], {
+  spawnSync(process.execPath, [cli, ...args, ...(useOAuth?['--env-file',resolve('.env.example')]:[])], {
     env: childEnv,
     encoding: "utf8",
     stdio: capture ? "pipe" : "inherit",
@@ -115,7 +118,7 @@ if (command === "check") {
     if (check.status !== 0) process.exit(check.status || 1);
   }
   if (command === "migrate") {
-    const backup = resolve(`.deployment/d1-backup-${Date.now()}.sql`);
+    const backup = resolve(`.deployment/d1-backup-${crypto.randomUUID()}.sql`);
     const exported = invoke([
       "d1",
       "export",
@@ -126,8 +129,8 @@ if (command === "check") {
       "--output",
       backup,
     ]);
-    if (exported.status !== 0) {
-      console.error("Backup failed; migrations were not applied.");
+    if (!hasCompletedBackup(exported.status, backup)) {
+      console.error("Backup was canceled, failed, or produced no file; migrations were not applied.");
       process.exit(1);
     }
   }

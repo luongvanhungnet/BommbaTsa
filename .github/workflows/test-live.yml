@@ -1,0 +1,34 @@
+name: Test live website
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Public website URL
+        required: true
+        default: https://boombatsa.win
+permissions:
+  contents: read
+jobs:
+  live-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BOOM_TEST_URL: ${{ inputs.url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:production
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-test-reports
+          path: |
+            playwright-report/
+            test-reports/
+            test-results/
+          retention-days: 7

@@ -29,6 +29,22 @@ Routes: `/`, `/services`, `/services/:id`, `/account`, `/login`, `/auth/callback
 
 ## Connect production services
 
+### Customer account and email flow
+
+- `/account` or `/login`: email/password and Google sign-in; signup and resend-confirmation controls.
+- `/signup`: email signup entry point. New accounts receive Supabase's confirmation email through the SMTP provider configured in Supabase.
+- `/forgot-password`: request a reset email. The message is intentionally neutral for both existing and unknown accounts.
+- `/auth/callback`: Supabase SDK exchanges the PKCE code, then opens the account page or the recovery form. Expired/invalid links show a retry path.
+- `/account/reset-password`: requires the recovery session, validates matching passwords, updates the password through Supabase, and returns the user to sign-in.
+
+Keep the Site URL set to `https://boombatsa.win` and allow `https://boombatsa.win/auth/callback` in Supabase Authentication URL Configuration. Both confirmation and recovery use that callback; no separate recovery redirect entry is required. Open email links in the same browser used to request them because the PKCE verifier is stored there. Resend confirmation creates a fresh challenge for the requesting browser.
+
+Configure Resend in **Supabase Authentication → Email → SMTP** using your verified sender, `smtp.resend.com`, port `465`, username `resend`, and the Resend API key as password. The browser and public Worker do not need the Resend key: Supabase sends the authentication emails. Env placeholders are only configuration references, not automatic Supabase configuration.
+
+The auth service validates requests and returns structured results. Messages do not reveal whether an email already exists. Cloud favorites synchronization failures are reported separately from successful sign-in. Password-reset UI requires a short-lived recovery marker bound to the authenticated user, and the service verifies the user with Supabase before updating a password. This marker grants no API permissions; Supabase enforces ownership of the password update.
+
+Browser tests use intercepted provider responses for signup/confirmation, resend, sign-in errors/session persistence, logout, recovery callbacks, mismatched passwords, and expired links. They do not change a real customer's password or deliver fixture emails. To verify live delivery end-to-end, use your own account on the deployed site, check the Resend email event, open the received link in the same browser, and complete the intended action. Never use someone else's account as a test fixture.
+
 Production builds read `.env.production`. Only the Supabase URL and publishable key are exposed to the browser. Server secret keys and storage credentials are not needed by this Worker and are never bundled. Deployment still requires Cloudflare authentication and provisioned D1/R2 resources.
 
 1. Create the Cloudflare D1 database and R2 bucket. Replace `REPLACE_WITH_D1_DATABASE_ID` in both Wrangler files with the same database ID.
@@ -53,6 +69,44 @@ Homepage history and restoration are available in the Content tab. Each administ
 
 ## Verification
 
+### Automated website tests
+
+Install dependencies and the test browser once:
+
+```powershell
+npm install
+npx playwright install chromium
+```
+
+Run the deployed public site checks and, when those pass, desktop/mobile browser tests:
+
+```powershell
+npm run test:production
+# Or use another public deployment:
+npm run test:production -- https://boombatsa.win
+```
+
+Run individual suites:
+
+```powershell
+npm test
+npm run test:site
+npm run test:e2e
+npm run test:report
+```
+
+`test:e2e` builds the current checkout, creates an isolated local Worker/database under ignored `.deployment/`, and runs Chromium in desktop and Pixel 7 mobile layouts. It covers homepage rendering, horizontal overflow, service filtering/search/empty results, detail navigation, guest favorites across reloads, the outgoing Google OAuth PKCE callback request, and absence of the production demo dashboard. It saves homepage screenshots and failure traces/videos. The Google request is intercepted before contacting Google; this does not verify Supabase's redirect allowlist or complete account login.
+
+`test:site` checks production HTML/assets, service JSON, published content, security headers, guest/forged-token rejection, and public/admin API isolation. It treats authentication misconfiguration (503) as failure, not a successful denial. It records response durations without claiming capacity/load-test coverage. Cloudflare Access redirects on public routes fail explicitly rather than being bypassed.
+
+Reports: `test-reports/site-checks.json`, `test-reports/browser-results.json`, `playwright-report/index.html`, and `test-results/` screenshots/traces. These are ignored by Git. Exit code 0 means the executed checks passed; any failed prerequisite/test returns a nonzero code. A production preflight failure stops browser execution and must not be interpreted as browser tests passing.
+
+GitHub Actions runs unit/build/secret checks and isolated browser tests on pushes and pull requests. To test production from GitHub, push these files and open **Actions → Test live website → Run workflow**. Reports are downloadable workflow artifacts retained for seven days. No real credentials are required by the local browser suite or public production checks.
+
+Full Google login/consent, email delivery, MFA, authenticated cloud favorites, admin publishing in the deployed environment, accessibility audits, other browser engines, and load/capacity testing are outside this suite. Existing unit tests cover JWT verification, user scoping, MFA/role policy, and content transactions with controlled fixtures.
+
+The initial live run found that `https://boombatsa.win` redirects anonymous page and API requests to Cloudflare Access. If this is intended to be a public customer site, review the Access application protecting that hostname while preserving protection on `admin.boombatsa.win`; rerun the production tests after configuration is corrected.
+
 ```powershell
 npm test
 npm run build
@@ -66,6 +120,8 @@ Local migrations and HTTP smoke checks pass. Browser/native preview tooling was 
 
 
 ## Safe GitHub push and Cloudflare deployment
+
+If Wrangler login reports API-token authentication after clearing a terminal variable, run `npm run login:cloudflare`. This command removes modern/legacy API-token and Global API Key credentials only from the child process and explicitly loads the placeholder `.env.example`. Complete browser login yourself. To make the deployment helper use OAuth too, set `CLOUDFLARE_AUTH_MODE=oauth` in your private `.env.production`; any saved API token will then be ignored by that helper. Run `npm run deploy:check`, followed by `npm run migrate:production`. Setting this mode does not delete credentials or change Windows environment variables.
 
 `.gitignore` excludes `.env.production`, all other real env files, credentials, signing keys, local databases, backups, build output, dependencies, and generated `.deployment/` files. Track only placeholder `.env*.example` files. Git hooks run the secret scanner; hooks are a local guard and CI independently scans candidates and browser artifacts.
 
