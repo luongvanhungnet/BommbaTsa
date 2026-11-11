@@ -1,0 +1,16 @@
+{
+  "version": "1.0.0",
+  "version_code": 10,
+  "package_id": "win.boombatsa.pocketpuzzle",
+  "publisher": "BoomBatsa",
+  "released": "2026-11-11",
+  "apk_url": "https://boombatsa.win/downloads/pocketpuzzle/PocketPuzzle-1.0.0.apk",
+  "apk_bytes": 52736611,
+  "apk_sha256": "cd5a6395cf217aff643120433ffa1b3d4115259f9b2da26c813138b0df68c9dd",
+  "signing_certificate_sha256": "855786f104f207915e2d2445f478bb6c9a82d0aadbf573cac06b27ed80a63e6e",
+  "minimum_android": "7.0",
+  "target_sdk": 36,
+  "privacy_url": "https://boombatsa.win/games/pocketpuzzle/privacy-policy.html",
+  "support": "tsabommba@gmail.com",
+  "distribution": "Studio direct download; not a Google Play release"
+}

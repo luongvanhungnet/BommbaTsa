@@ -1,3 +1,4 @@
+import {pocketPuzzleDownload, servePocketPuzzle} from "./pocketpuzzle.js";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import { canAdmin } from "./policy.js";
 import { services } from "../src/data.js";
@@ -148,6 +149,7 @@ export default {
     const path = url.pathname;
     const isApi = path.startsWith("/api/");
     try {
+      if (path === pocketPuzzleDownload) return secured(await servePocketPuzzle(request, env));
       if (!isApi) {
         if (
           env.APP_KIND === "public" &&

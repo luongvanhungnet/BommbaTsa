@@ -149,3 +149,19 @@ After selecting your own GitHub repository, add it as `origin` and push `main`; 
 
 The deployment token needs permissions for Workers scripts, D1, R2 as used, and the selected domain/routes in the intended account. Supabase project keys do not authorize Cloudflare deployments. Public launch still requires official service links and final business/privacy text.
 "# BommbaTsa" 
+
+
+## PocketPuzzle studio release
+
+Public pages are in `public/games/pocketpuzzle/`. They provide the signed Android
+download, illustrated Help & About, privacy policy, and public release metadata.
+The main studio footer links to them. The 50 MB APK is streamed from an explicit
+fixed R2 key in `worker/pocketpuzzle.js`, with no arbitrary bucket-key access.
+After verifying the APK signature and matching public `release.json`, upload with
+`node scripts/upload-pocketpuzzle.mjs D:/GodotGames/PocketPuzzle/builds/PocketPuzzle-release.apk`,
+then test and deploy with the existing public deployment helper.
+
+Personal feedback reports stay in `D:/GodotGames/PocketPuzzle/builds/private-admin/`.
+They are never website assets or routes, and are excluded from Android exports.
+No AAB, private signing material or game backups are published by this website.
+The dedicated admin Worker's authorization is unchanged.
