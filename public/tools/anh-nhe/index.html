@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fbf8f1">
+<meta name="description" content="Nén nhiều ảnh xuống dưới 200 KB, 500 KB hoặc mức bạn chọn. Đổi kích thước, xem trước và tải về JPG, WebP hoặc ZIP ngay trên máy.">
+<title>Ảnh Nhẹ · Nén ảnh theo dung lượng | BoomBatsa</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23006950' rx='12'/%3E%3Cpath d='M9 29C8 13 18 11 32 9Q31 31 13 30L25 17Z' fill='%23d8f970'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0"><defs>
+<symbol id="icon-upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+<symbol id="icon-down" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+</defs></svg>
+<div class="wrap">
+<header>
+ <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#006950" rx="12"/><path d="M9 29C8 13 18 11 32 9Q31 31 13 30L25 17Z" fill="#d8f970"/></svg><b>Ảnh Nhẹ</b><small><a href="https://boombatsa.win/">BoomBatsa</a></small></div>
+ <nav><a href="#guide">Cách dùng</a><a href="#privacy" id="privLink">Quyền riêng tư</a></nav>
+</header>
+<main>
+ <div class="hero">
+  <h1>Nén ảnh <em>vừa đủ nhẹ<svg aria-hidden="true" viewBox="0 0 330 18" preserveAspectRatio="none"><path d="M5 14Q149 -3 325 9"/></svg></em></h1>
+  <p>Đặt giới hạn dung lượng, xem ảnh trước và sau khi nén, rồi tải về.</p>
+ </div>
+ <noscript>Hãy bật JavaScript để nén ảnh ngay trên thiết bị.</noscript>
+ <p id="notice" hidden role="alert"></p>
+ <input type="file" id="pick" accept="image/png,image/jpeg,image/webp" multiple hidden>
+ <div class="board" id="board">
+ <div id="drop" class="drop">
+  <div>
+   <div class="stack" aria-hidden="true"><div class="print back"></div><div class="print mid"></div>
+    <div class="print front" id="artwork"><svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1800" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1">
+  <stop stop-color="#63c9d5"/><stop offset=".58" stop-color="#ffda9f"/><stop offset="1" stop-color="#ffad5d"/>
+ </linearGradient>
+ <linearGradient id="water" x2="0" y2="1">
+  <stop stop-color="#6de0c0"/><stop offset="1" stop-color="#0070ad"/>
+ </linearGradient>
+ <path id="gull" d="M0 7Q13 1 21 9Q29 -1 43 1Q29 4 23 15Q12 6 0 7Z"/>
+</defs>
+<path fill="url(#sky)" d="M0 0H800V392H0z"/>
+<circle cx="482" cy="203" r="105" fill="#ff5e32"/>
+<g fill="#fffae6">
+ <path d="M0 93h80q43 -63 100 -18 32 -9 46 12l84 7 -310 7zM667 67q20 -25 38 -9 30 -55 80 -17l15 -4v33l-195 -2zM334 162l78 -7q14 -24 48 -2l56 6zM543 109q29 -6 36 -15 16 -21 29 -6 32 -15 55 12l65 6z"/>
+</g>
+<g fill="#104251">
+ <use href="#gull" transform="translate(259 137) scale(1.45)"/><use href="#gull" x="324" y="110"/><use href="#gull" x="333" y="150"/><use href="#gull" x="280" y="184"/><use href="#gull" transform="translate(235 164) scale(.65)"/>
+</g>
+<path fill="#5baab0" d="M0 339l100 -31 43 -25 37 13 100 16 31 -37 11 -31 23 -8 12 13 13 45 9 3 10 -15 7 -29 22 -12 15 10 19 58 65 17 17 -36 21 -18 51 -28 40 10 30 57 124 -31v100H0z"/>
+<path fill="#327e89" d="M218 373l32 -82 38 -8 18 27 22 -1 14 35 51 4 32 -12 15 4 18 -28 11 -4 18 12 6 19 45 5 33 -15 13 -71 14 -5 12 -24 12 2 9 37 53 63 80 31v20z"/>
+<path fill="url(#water)" d="M0 362H800V600H0z"/>
+<path fill="#fff2bd" d="M414 365l119 -1 -60 6 80 5 -108 9 139 7 -162 5 136 16 -160 10 176 12 -123 8 56 5 -204 10 133 -15 -37 -5 27 -4 -87 -16 126 -5 -68 -10 22 -2 -38 -9 80 -5 -47 -8 52 -5zM289 473l124 -13 66 5 -58 2z"/>
+<path fill="#00565e" d="M502 361l52 -10 29 -65 4 -13 18 -1 5 -13 11 2 13 -98 21 -22 1 -14 16 3 17 -17 16 8 4 21 11 12 8 47 9 3 17 60 9 -13 13 12 24 -109v218z"/>
+<path fill="#09957a" d="M536 356l49 -75 12 -2 7 -15 8 8 20 -113 17 -14 9 -24 12 6 7 -16 18 -2 14 15 -26 4 -20 25 1 11 -19 7 -1 34 -17 22 3 25 -9 50 -38 23 -40 7z"/>
+<path fill="#003e4a" d="M0 114l47 10 26 43 9 40 28 3 39 57 18 -5 3 -47 18 -9 6 -26 9 -2 7 -13 27 1 23 35 11 54 16 20 19 84 78 18 -147 19 -237 4z"/>
+<path fill="#007364" d="M0 381l85 -18 16 -26 16 15 21 -15 25 -2 18 -23 34 -10 14 -58 -13 -33 12 -30 -22 -10 12 -16 25 10 17 36 12 4 5 52 11 6 4 36 25 48 25 20 -42 1 -38 -8 -29 6 -6 15z"/>
+<path fill="#56b773" d="M219 159l24 3 4 13 13 3 3 20 -14 -5 -21 -21 -38 32 1 -23 14 -1zM281 265l16 9 5 34 -9 -22zM633 176l-1 -18 18 -20 3 -15 11 2 18 -21 21 12 -23 5 -11 18 -17 4z"/>
+<path fill="#bdfff1" d="M5 428l194 -4 -105 9zM163 450l81 -6 42 3zM-15 475l161 -10 -42 8zM363 533l228 -15 -65 8zM640 431l130 -13 21 3zM-4 557l179 -12 -48 8zM105 574l176 -12 -106 16zM435 481l147 -6 -36 6zM484 579l166 -10 -55 12zM714 394l107 -12 -13 7z"/>
+<g transform="translate(382 263)">
+ <path fill="#046892" d="M-142 202l266 -2 -55 11 24 3 -89 4 -24 6 45 5 -76 5 28 -11 -40 1 12 -12z"/>
+ <path fill="#173839" d="M-107 189l22 -4 164 -3 19 -9 -15 21 -23 9 -138 1zM7 -2h5v192H7zM80 51h4v141h-4z"/>
+ <path fill="#fff7e8" d="M-99 171Q-52 106 6 4Q-12 84 4 167Z"/>
+ <path fill="#f54825" d="M16 17Q61 48 71 150L15 164Q33 82 16 17Z"/>
+ <path fill="#ff9f35" d="M24 66l31 -9 4 7 -36 10Zm0 37l42 -12 2 7 -45 14Zm-5 36l51 -13 1 7 -54 15Z"/>
+ <path fill="#f75a27" d="M87 72q31 24 30 85l-31 5z"/>
+ <path fill="#faeed2" d="M-49 178h81v9h-81zM-38 168h59v8h-59z"/>
+ <path fill="#ad3d2a" d="M-64 178l16 -10h81l7 8z"/>
+ <path fill="#ffbc51" d="M-82 194l155 -5 -17 8 -121 2z"/>
+ <path fill="#fffced" d="M-157 207l109 -7 -4 4 45 -1 -106 8zM41 204l101 -7 -32 6z"/>
+</g>
+<path fill="#073638" d="M800 462L745 482 697 503Q694 436 634 416Q681 463 667 503Q634 425 573 457Q624 459 644 514Q563 459 522 500Q583 492 639 540Q587 506 540 549Q592 537 624 559Q578 570 569 600H800ZM0 600V497Q60 519 94 570Q131 535 180 542Q118 563 111 582Q196 566 244 600Z"/>
+</svg>
+</div>
+    <svg viewBox="0 0 32 32"><path d="M5 13 9 2M13 18 25 8M18 25 30 23"/></svg>
+   </div>
+   <h2>Thả ảnh vào đây</h2>
+   <p>JPG, PNG, WebP · Tối đa 20 ảnh</p>
+   <button id="choose" class="main"><svg aria-hidden="true"><use href="#icon-upload"/></svg>Chọn ảnh</button>
+   <button class="link" id="demo">Thử ảnh mẫu</button>
+  </div>
+ </div>
+ <div class="preview" id="preview" hidden>
+  <div class="bar"><span class="filename"><span id="name"></span></span><button id="add">+ Thêm ảnh</button><button id="clear">Xóa tất cả</button></div>
+  <div class="compare" id="compare">
+   <img id="output" alt="Bản nén"><img id="original" alt="Ảnh gốc">
+   <label for="slide" style="left:11px">Gốc</label><label for="slide" style="right:11px">Đã nén</label>
+   <i aria-hidden="true"><b><svg viewBox="0 0 24 24"><path d="M8 7 3 12l5 5m8-10 5 5-5 5"/></svg></b></i>
+   <input type="range" id="slide" aria-label="Kéo để so sánh ảnh gốc và bản nén" min="0" max="100" value="50">
+  </div>
+  <div class="sizes">
+   <div><strong id="before"></strong><small id="srcW"></small></div>
+   <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12H20M14 6l6 6-6 6"/></svg>
+   <div><strong id="resultSize"></strong><small id="outW"></small></div>
+   <span id="saving"></span>
+  </div>
+ </div>
+ <div class="options">
+  <div class="bar"><h2>Tùy chọn nén</h2><button id="reset" class="inline"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>Đặt lại</button></div>
+  <fieldset>
+   <legend>Dung lượng mỗi ảnh dưới</legend>
+   <div class="chips" id="targets">
+    <button data-val="200" aria-pressed="false">200 KB<small>Nộp hồ sơ</small></button>
+    <button data-val="500" aria-pressed="true">500 KB<small>Gửi email</small></button>
+    <button data-val="1000" aria-pressed="false">1 MB<small>Mạng xã hội</small></button>
+    <button data-val="custom" aria-pressed="false">Tùy chỉnh<small>Nhập số KB</small></button>
+   </div>
+  </fieldset>
+  <label id="customWrap" hidden>Giới hạn (10–10.000 KB)<input id="custom" type="number" value="300" min="10" max="10000" step="1" inputmode="numeric"></label>
+  <div class="controls">
+   <fieldset><legend>Định dạng</legend>
+    <div class="format" id="formats"><button data-val="jpeg" aria-pressed="true">JPG</button><button data-val="webp" aria-pressed="false">WebP</button></div>
+   </fieldset>
+   <label>Cạnh dài tối đa<select id="edge"><option value="4096">4.096 px</option><option value="2560">2.560 px</option><option value="2048" selected>2.048 px</option><option value="1600">1.600 px</option><option value="1280">1.280 px</option><option value="1080">1.080 px</option><option value="800">800 px</option><option value="640">640 px</option></select></label>
+  </div>
+  <p id="info"></p>
+  <div id="work" hidden>
+   <div id="queue" hidden aria-label="Chọn ảnh để xem"></div>
+   <button id="download" class="main" disabled><svg aria-hidden="true"><use href="#icon-down"/></svg><span id="downloadText">Đang nén…</span></button>
+   <button id="single" class="link" hidden>Tải riêng ảnh này</button>
+   <p id="status" role="status"></p>
+  </div>
+ </div>
+ </div>
+ <p class="safety"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6v6c0 5 5 9 9 10 4-1 9-5 9-10V6zM8 12l3 3 5-6"/></svg>Ảnh không rời thiết bị. Không cần tài khoản.</p>
+ <section id="guide">
+  <h2>Cách dùng Ảnh Nhẹ</h2>
+  <details open><summary>Làm sao để nộp ảnh dưới 200 KB?</summary>
+   <p>Chọn <b>200 KB</b> và định dạng <b>JPG</b>, rồi chọn ảnh hoặc kéo thả vào khung. Bạn cũng có thể dán ảnh từ bộ nhớ tạm. Chờ xử lý xong, kéo vạch so sánh để kiểm tra khuôn mặt hoặc chữ nhỏ rồi tải bản nén.</p>
+   <p>Ví dụ, với ảnh dọc 3.000 × 4.000 px, nếu đặt cạnh dài tối đa 1.600 px, ảnh sẽ còn tối đa 1.200 × 1.600 px. Công cụ không cắt ảnh hay phóng to. Nếu nơi nhận yêu cầu kích thước chính xác, hãy kiểm tra số pixel trước khi nộp.</p>
+  </details>
+  <details><summary>Nên chọn JPG hay WebP?</summary>
+   <p>Dùng JPG để gửi ảnh chụp hoặc nộp hồ sơ khi hệ thống yêu cầu tệp .jpg. Những vùng trong suốt sẽ chuyển thành màu trắng. Dùng WebP nếu muốn giữ nền trong suốt và nơi nhận hỗ trợ định dạng này.</p>
+   <p>Nén có thể làm mất chi tiết, nhất là ở chữ nhỏ. Nếu chưa rõ nét, hãy tăng dung lượng cho phép. Giữ lại ảnh gốc và tránh nén nhiều lần. Chỉ dùng ảnh tĩnh: ảnh động có thể chỉ còn khung đầu tiên.</p>
+  </details>
+  <details><summary>Có thể nén cả thư mục một lần không?</summary>
+   <p>Bạn có thể chọn nhiều tệp trong thư mục hoặc thêm ảnh nhiều lần, tối đa 20 ảnh, mỗi ảnh đến 25 MB và 32 triệu pixel, tổng cộng 100 MB. Toàn bộ ảnh dùng chung tùy chọn. Bấm từng ảnh nhỏ để xem kết quả, tải riêng hoặc tải cả nhóm trong tệp ZIP.</p>
+   <p>Ảnh Nhẹ tính 1 KB = 1.000 byte. Công cụ thử nhiều mức chất lượng và giảm dần kích thước khi cần để đáp ứng giới hạn. Khi ảnh gốc đã nhẹ, chuyển đổi hoặc nén lại vẫn có thể tạo tệp lớn hơn. Kết quả có thể khác nhau giữa các trình duyệt.</p>
+  </details>
+  <details id="privacy"><summary>Ảnh của tôi được lưu ở đâu?</summary>
+   <p>Trình duyệt xử lý ảnh ngay trên máy. Công cụ không gửi ảnh hay tên tệp lên máy chủ, không có mã quảng cáo hoặc phân tích hành vi. Chỉ khi bạn chọn tải về, trình duyệt mới lưu kết quả vào thư mục tải xuống hoặc vị trí bạn chọn.</p>
+   <p>Chọn <b>Xóa tất cả</b> hoặc đóng thẻ để bỏ hàng đợi. Khi dùng bản web qua HTTPS, trình duyệt hỗ trợ có thể lưu giao diện để bạn mở lại khi ngoại tuyến. Bộ nhớ đệm của công cụ không chứa ảnh đã chọn. Như các trang web khác, nhà cung cấp lưu trữ có thể ghi nhật ký truy cập trang.</p>
+  </details>
+ </section>
+</main>
+<footer><span>Ảnh Nhẹ · <a href="https://boombatsa.win/">BoomBatsa</a></span><a href="#board">Về công cụ ↑</a></footer>
+</div>
+<script src="./app.js"></script>
+</body>
+</html>
