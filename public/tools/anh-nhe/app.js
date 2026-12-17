@@ -98,13 +98,15 @@ $('demo').onclick = async () => {
 
 function append(candidates) {
   let total = files.reduce((n, f) => n + f.file.size, 0), count = files.length;
+  // Failed images can leave gaps. Never reuse a surviving ZIP entry number.
+  let serial = files.reduce((highest, file) => Math.max(highest, file.serial), 0);
   let rejected = 0;
   for (const file of candidates) {
     if (files.length >= 20 || !allowed.has(file.type) || !file.size || file.size > 25*MB || total + file.size > 100*MB) {
       rejected++; continue;
     }
     total += file.size;
-    files.push({file, serial: files.length + 1});
+    files.push({file, serial: ++serial});
   }
   if (files.length > count) {
     selected = count;
